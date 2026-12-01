@@ -7,6 +7,7 @@
     <link rel="icon" type="image/webp" th:href="@{/img/hiveon-simbolo.webp}">
     <link rel="stylesheet" th:href="@{/css/hiveon.css}">
     <link rel="stylesheet" th:href="@{/css/interior.css}">
+    <link rel="stylesheet" th:href="@{/css/cuaderno.css}">
 </head>
 <body class="aplicacion" th:with="modulo='apiarios'">
     <header th:replace="~{fragmentos :: barra}"></header>
@@ -23,6 +24,12 @@
             <a class="boton boton-secundario" th:href="@{/apiarios/{id}/clima(id=${apiarioId})}">Consultar clima</a>
         </nav>
 
+        <nav class="secciones-apiario" aria-label="Secciones de seguimiento">
+            <a href="#colmenas">Colmenas</a>
+            <a href="#equipo" th:if="${acceso.propietario()}">Equipo</a>
+            <a href="#tareas" th:if="${acceso.propietario() or acceso.operario()}">Tareas</a>
+            <a href="#sanidad" th:unless="${acceso.operario()}">Sanidad</a>
+        </nav>
         <div class="acciones-modulo" th:if="${acceso.propietario() and !acceso.archivado}">
             <a class="boton boton-secundario" th:href="@{/apiarios/{id}/editar(id=${apiarioId})}">Editar apiario</a>
             <form th:action="@{/apiarios/{id}/archivar(id=${apiarioId})}" method="post">
@@ -30,7 +37,7 @@
             </form>
         </div>
 
-        <section class="seccion-modulo panel-operacion">
+        <section id="colmenas" class="seccion-modulo panel-operacion">
             <h2>Colmenas</h2>
             <p class="estado-vacio" th:if="${colmenas.isEmpty()}">Aún no hay colmenas registradas.</p>
             <ul class="registros">
@@ -56,7 +63,7 @@
             </form>
         </section>
 
-        <section class="seccion-modulo panel-operacion" th:if="${acceso.propietario()}">
+        <section id="equipo" class="seccion-modulo panel-operacion" th:if="${acceso.propietario()}">
             <h2>Vinculaciones</h2>
             <p class="estado-vacio" th:if="${vinculos.isEmpty()}">Aún no hay vinculaciones activas.</p>
             <ul class="registros">
@@ -80,14 +87,14 @@
             </form>
         </section>
 
-        <section class="seccion-modulo panel-operacion" th:if="${acceso.propietario() or acceso.operario()}">
+        <section id="tareas" class="seccion-modulo panel-operacion" th:if="${acceso.propietario() or acceso.operario()}">
             <h2 th:text="${acceso.operario() ? 'Mis tareas' : 'Tareas del apiario'}">Tareas</h2>
             <p class="estado-vacio" th:if="${tareas.isEmpty()}">Aún no hay tareas disponibles.</p>
             <ul class="registros">
                 <li class="tarjeta" th:each="tarea : ${tareas}">
                     <strong th:text="${tarea.descripcion}"></strong>
                     <div th:text="|${tarea.operario} · Vence ${tarea.vencimiento}|"></div>
-                    <div th:text="${#strings.replace(tarea.estado, '_', ' ')}"></div>
+                    <span class="tarea-estado" th:attr="data-estado=${tarea.estado}" th:text="${#strings.replace(tarea.estado, '_', ' ')}"></span>
                     <div th:if="${tarea.retirada}">Vínculo retirado</div>
                     <form class="formulario" th:if="${acceso.operario() and !acceso.archivado and tarea.estado != 'COMPLETADA'}"
                           th:action="@{/apiarios/{id}/tareas/{t}/estado(id=${apiarioId},t=${tarea.id})}" method="post">
@@ -118,7 +125,7 @@
             </form>
         </section>
 
-        <section class="seccion-modulo" th:unless="${acceso.operario()}">
+        <section id="sanidad" class="seccion-modulo" th:unless="${acceso.operario()}">
             <h2>Historial sanitario</h2>
             <p class="estado-vacio" th:if="${historialSanitario.isEmpty()}">Aún no hay inspecciones ni tratamientos registrados.</p>
             <details th:unless="${historialSanitario.isEmpty()}">

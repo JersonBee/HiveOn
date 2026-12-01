@@ -7,13 +7,14 @@
     <link rel="icon" type="image/webp" th:href="@{/img/hiveon-simbolo.webp}">
     <link rel="stylesheet" th:href="@{/css/hiveon.css}">
     <link rel="stylesheet" th:href="@{/css/interior.css}">
+    <link rel="stylesheet" th:href="@{/css/cuaderno.css}">
 </head>
 <body class="aplicacion" th:with="modulo='apiarios'">
     <header th:replace="~{fragmentos :: barra}"></header>
     <div th:replace="~{fragmentos :: contexto}"></div>
     <main id="contenido-app" tabindex="-1" class="area vista-lista">
         <div class="encabezado-modulo">
-            <h1>Mis apiarios</h1>
+            <div><h1>Mis apiarios</h1><p class="descripcion-vista">Colmenas, visitas y seguimiento en un solo lugar.</p></div>
             <a th:if="${puedeRegistrar}" class="boton" th:href="@{/apiarios/nuevo}">Registrar apiario</a>
         </div>
         <section class="panorama-apiarios" aria-label="Resumen de apiarios">
@@ -25,6 +26,7 @@
         <p class="tarjeta estado-vacio" th:if="${apiarios.isEmpty()}"><strong>Aún no tienes apiarios registrados.</strong><span th:if="${puedeRegistrar}">Registra el primero para empezar a organizar sus colmenas y visitas.</span><span th:unless="${puedeRegistrar}">Cuando te vinculen a un apiario, podrás consultarlo en este espacio.</span></p>
         <ul class="registros tarjetas-apiarios" th:unless="${apiarios.isEmpty()}">
             <li class="tarjeta registro" th:each="apiario : ${apiarios}">
+                <span class="icono-directorio" aria-hidden="true"><svg th:replace="~{fragmentos :: icono('colmena')}"></svg></span>
                 <div>
                     <a class="enlace-registro" th:href="@{/apiarios/{id}(id=${apiario.id})}"
                        th:text="${apiario.nombre}">Apiario</a>
@@ -34,6 +36,7 @@
                       th:text="${apiario.archivado ? 'Archivado' : 'Activo'}">Activo</span>
             </li>
         </ul>
+        <aside class="nota-directorio"><p><strong>Cada visita deja una historia.</strong>Conserva el seguimiento de tus colmenas desde el detalle del apiario.</p></aside>
     </main>
 </body>
 </html>
